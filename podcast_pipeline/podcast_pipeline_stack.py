@@ -21,6 +21,7 @@ from aws_cdk import (
     aws_sns as sns,
     aws_sns_subscriptions as subs,
     aws_sqs as sqs,
+    aws_ssm as ssm,
     aws_stepfunctions as sfn,
     aws_stepfunctions_tasks as tasks,
 )
@@ -99,10 +100,10 @@ class PodcastPipelineStack(Stack):
         })
         notes_input.grant_read(gerar)
         work.grant_write(gerar)
-        gerar.add_to_role_policy(iam.PolicyStatement(
-            actions=["bedrock:InvokeModel"],
-            resources=["*"],  # restrinja aos ARNs do modelo depois do primeiro teste (Passo 20)
-        ))
+        chave = ssm.StringParameter.from_secure_string_parameter_attributes(
+            self, "ChaveAnthropic", parameter_name=cfg["anthropic_param"])
+        gerar.add_environment("ANTHROPIC_PARAM", cfg["anthropic_param"])
+        chave.grant_read(gerar)
 
         # c. Sintetizar áudio (Polly)
         sintetizar = funcao("SintetizarAudio", "sintetizar_audio", 900, memoria=1024, env={
@@ -150,6 +151,7 @@ class PodcastPipelineStack(Stack):
         def passo(nome, fn):
             t = tasks.LambdaInvoke(self, nome, lambda_function=fn, payload_response_only=True)
             t.add_retry(errors=["NotaInvalida"], max_attempts=0)
+            t.add_retry(errors=["AnthropicRecusou"], max_attempts=0)
             t.add_retry(errors=["RoteiroInvalido"], max_attempts=2, interval=Duration.seconds(5))
             t.add_retry(errors=["States.ALL"], max_attempts=3,
                         interval=Duration.seconds(10), backoff_rate=2)

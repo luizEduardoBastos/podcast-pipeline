@@ -1,6 +1,7 @@
 {
   "regiao": "us-east-1",
-  "model_id": "us.anthropic.claude-sonnet-5-5",
+  "model_id": "claude-sonnet-5-5",
+  "anthropic_param": "/podcast-pipeline/anthropic-api-key",
   "max_tokens": 8000,
 
   "voz_a": "Camila",

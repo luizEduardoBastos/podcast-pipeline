@@ -14,7 +14,7 @@ flowchart LR
 
     subgraph SF[Step Functions]
         direction LR
-        A[a. Validar nota] --> B[b. Gerar roteiro<br/>Bedrock / Claude]
+        A[a. Validar nota] --> B[b. Gerar roteiro<br/>API da Anthropic / Claude]
         B --> C[c. Sintetizar áudio<br/>Polly, 2 vozes]
         C --> D[d. Publicar episódio]
     end
@@ -51,7 +51,7 @@ Outras escolhas:
 
 ## Tecnologias
 
-AWS CDK (Python) · Step Functions · Lambda (Python 3.13) · Amazon Bedrock (Claude) · Amazon Polly (vozes generativas) · S3 · DynamoDB · EventBridge · SQS · SNS · CloudWatch · X-Ray · CloudFront (OAC) · GitHub Actions (OIDC)
+AWS CDK (Python) · Step Functions · Lambda (Python 3.13) · API da Anthropic (Claude) · Amazon Polly (vozes generativas) · S3 · DynamoDB · EventBridge · SQS · SNS · CloudWatch · X-Ray · CloudFront (OAC) · GitHub Actions (OIDC)
 
 ## Estrutura
 
@@ -91,6 +91,6 @@ aws s3 cp exemplos/nota-exemplo.md s3://<BucketDeNotas>/
 
 ## Custos
 
-O pipeline não cobra por hora: S3, DynamoDB, Lambda e Step Functions custam frações de centavo por episódio. A maior parte do custo vem do Bedrock (tokens do roteiro) e do Polly (caracteres sintetizados). Confira os preços atuais da sua região antes de gerar muitos episódios.
+O pipeline não cobra por hora: S3, DynamoDB, Lambda e Step Functions custam frações de centavo por episódio. A maior parte do custo vem do Claude (tokens do roteiro) e do Polly (caracteres sintetizados). Confira os preços atuais da sua região antes de gerar muitos episódios.
 
 Para remover tudo: `cdk destroy PodcastPipeline`. Os buckets e a tabela ficam guardados por segurança, a menos que `apagar_dados_no_destroy` seja `true` no `config.json`.

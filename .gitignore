@@ -1,0 +1,22 @@
+# Dados pessoais: nunca vão para o GitHub
+config.local.json
+.env
+
+# Ambiente Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Saída do CDK (gerada a cada synth/deploy)
+cdk.out/
+
+# Arquivos gerados nos testes
+*.mp3
+episodios/
+
+# Sistema e editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

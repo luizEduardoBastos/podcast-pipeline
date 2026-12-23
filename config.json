@@ -1,0 +1,21 @@
+{
+  "regiao": "us-east-1",
+  "model_id": "us.anthropic.claude-sonnet-5-5",
+  "max_tokens": 8000,
+
+  "voz_a": "Camila",
+  "voz_b": "Leo",
+  "engine": "generative",
+  "idioma": "pt-BR",
+  "nome_a": "Ana",
+  "nome_b": "Bruno",
+
+  "podcast_titulo": "Notas para Podcast",
+  "podcast_descricao": "Episódios gerados a partir das minhas notas.",
+  "podcast_autor": "Luiz",
+  "podcast_categoria": "Technology",
+  "podcast_site": "",
+
+  "apagar_dados_no_destroy": false,
+  "github_repo": ""
+}

@@ -1,0 +1,81 @@
+# Roda a cada push e pull request:
+#  1. testes  -> pytest e cdk synth (sempre)
+#  2. deploy  -> cdk deploy na AWS (só na branch main, e só depois que a
+#                variável DEPLOY_ATIVO = true for criada no GitHub; Passo 25)
+name: pipeline
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Instalar dependências
+        run: |
+          pip install -r requirements.txt -r requirements-dev.txt
+          npm install -g aws-cdk
+
+      - name: Testes das Lambdas
+        run: pytest -q
+
+      - name: Gerar o template (cdk synth)
+        env:
+          PODCAST_EMAIL: ci@example.com
+        run: cdk synth --quiet
+
+  deploy:
+    needs: testes
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.DEPLOY_ATIVO == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write   # permite pedir o token OIDC que a AWS aceita
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Instalar dependências
+        run: |
+          pip install -r requirements.txt
+          npm install -g aws-cdk
+
+      - name: Entrar na AWS sem chave de acesso (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: us-east-1
+
+      - name: Deploy
+        env:
+          PODCAST_EMAIL: ${{ secrets.PODCAST_EMAIL }}
+        run: cdk deploy PodcastPipeline --require-approval never
